@@ -18,6 +18,20 @@ CPYTHON_VERSION=$3
 CPYTHON_DOWNLOAD_URL=https://www.python.org/ftp/python
 
 
+# added for manylinux-shared
+# for armv7l images, only build the versions we build for shared
+if [ "${AUDITWHEEL_ARCH}" == "armv7l" ]; then
+	if [ "${4:-}" == "nogil" ]; then
+		exit 0
+	fi
+	case "${CPYTHON_VERSION}" in
+		3.14.*) :;;
+		3.15.*) :;;
+		*) exit 0;;
+	esac
+fi
+
+
 function pyver_dist_dir {
 	# Echoes the dist directory name of given pyver, removing alpha/beta prerelease
 	# Thus:

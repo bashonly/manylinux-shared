@@ -59,6 +59,13 @@ else
 	fi
 fi
 
+
+# added for manylinux-shared
+if [ "${AUDITWHEEL_ARCH}" == "armv7l" ]; then
+	ADJUST_CPYTHON_COUNT=-7
+fi
+
+
 # the following environment variable allows other manylinux-like projects to run
 # the same tests as manylinux without the same number of CPython installations
 if [ "${ADJUST_CPYTHON_COUNT:-}" != "" ]; then
