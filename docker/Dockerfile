@@ -172,16 +172,24 @@ COPY --from=cosign-bin /ko-app/cosign /usr/local/bin/cosign
 COPY build_scripts/build-cpython.sh /opt/_internal/build_scripts/
 
 
-# shared CPython
-FROM build_cpython AS shared_cpython
+# shared: openssl
+FROM build_cpython AS build_shared
 COPY build_scripts/build-openssl-for-shared-cpython.sh /opt/_internal/build_scripts/
-COPY build_scripts/build-shared-cpython.sh /opt/_internal/build_scripts/
 RUN export OPENSSL_ROOT=openssl-3.5.10 && \
     export OPENSSL_HASH=809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03 && \
     export OPENSSL_DOWNLOAD_URL=https://github.com/openssl/openssl/releases/download/${OPENSSL_ROOT} && \
     manylinux-entrypoint /opt/_internal/build_scripts/build-openssl-for-shared-cpython.sh
+
+# shared: cpython 3.14
+FROM build_shared AS build_shared_cpython314
+COPY build_scripts/build-shared-cpython.sh /opt/_internal/build_scripts/
 RUN manylinux-entrypoint /opt/_internal/build_scripts/build-shared-cpython.sh hugo@python.org https://github.com/login/oauth 3.14.11
+
+# shared: cpython 3.15
+FROM build_shared AS build_shared_cpython315
+COPY build_scripts/build-shared-cpython.sh /opt/_internal/build_scripts/
 RUN manylinux-entrypoint /opt/_internal/build_scripts/build-shared-cpython.sh hugo@python.org https://github.com/login/oauth 3.15.3
+
 
 FROM build_cpython AS build_cpython39
 ARG MANYLINUX_DISABLE_CLANG_FOR_CPYTHON
@@ -253,10 +261,12 @@ RUN --mount=type=bind,target=/build_cpython39,from=build_cpython39 \
       pp311-pypy311_pp80 \
       pp312-pypy312_pp80 \
       pp312-pypy312_pp81
-# shared CPython
-RUN --mount=type=bind,target=/shared_cpython,from=shared_cpython \
-    cp -rf /shared_cpython/opt/shared-cpython* /opt/ && \
-    cp -rf /shared_cpython/opt/_internal/openssl* /opt/_internal/ && \
+
+# shared
+RUN --mount=type=bind,target=/shared_cpython314,from=build_shared_cpython314 \
+    --mount=type=bind,target=/shared_cpython315,from=build_shared_cpython315 \
+    cp -rf /shared_cpython*/opt/shared-cpython* /opt/ && \
+    cp -rf /shared_cpython315/opt/_internal/openssl* /opt/_internal/ && \
     manylinux-entrypoint /opt/_internal/build_scripts/finalize-shared.sh
 
 COPY tests /opt/_internal/tests/
