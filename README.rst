@@ -20,6 +20,14 @@ The fork's GitHub Actions workflows are configured to only build and deploy the 
 
 Usage of this fork to build any other images is not supported.
 
+The primary goal of this fork is to provide images that can be used to build
+yt-dlp's PyInstaller-bundled executables. Though the fork and its images are
+publicly available for anyone to use, please note that there may be sudden
+breaking changes made in service of this primary goal.
+
+This fork follows the upstream manylinux project's support timeline.
+Any announcements made on the upstream manylinux issue tracker apply to this fork as well.
+
 
 Differences in image content
 ----------------------------
@@ -28,7 +36,9 @@ Differences in image content
 
 - Shared CPython 3.15 is installed in ``/opt/shared-cpython-3.15`` and is made available as ``py3.15``.
 
-- OpenSSL 3.* is always built, and it plus its shared objects are kept in ``/opt/_internal/openssl-3.*``.
+- OpenSSL 3.5 is always built, and it plus its shared objects are kept in ``/opt/_internal/openssl-3.5``.
+
+- The ``manylinux_2_31`` and ``manylinux_2_35`` images for ``armv7l`` only have CPython 3.14 and CPython 3.15 installed.
 
 
 Published images
